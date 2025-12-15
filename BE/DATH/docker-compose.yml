@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      # Required environment variables for setting up the database
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      # Expose port 5432 on the host machine to access the database
+      - "5432:5432"
+    volumes:
+      # 1. Store persistent data on the host (for development)
+      # - postgres_data:/var/lib/postgresql/data
+      # 2. Crucially, mount the database.sql file for initialization!
+      # The script will be run when the container starts for the *first time*.
+      - ./database.sql:/docker-entrypoint-initdb.d/init.sql
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: my-pgadmin-web
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com # pgAdmin login email
+      PGADMIN_DEFAULT_PASSWORD: admin_password # pgAdmin login password
+    ports:
+      - "1810:80" # Maps host port 8080 to container port 80 (pgAdmin default web port)
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    # Note: No 'networks' or 'links' needed if you use Docker Compose;
+    # it creates a default network for all services.
+# Docker volumes for persistent storage
+volumes:
+  # postgres_data:
+  pgadmin_data:
